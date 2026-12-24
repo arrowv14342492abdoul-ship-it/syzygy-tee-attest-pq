@@ -1,0 +1,60 @@
+{
+  "name": "@syzygy-pqc/tee-attest-pq",
+  "version": "1.0.0",
+  "description": "Apache-2.0 Confidential GPU & CPU TEE Attestation + FIPS 204 ML-DSA-87 (4,627 B) Verifiable AI Inference Receipt SDK & CLI with SHA-512||SHA3-512 commitments, C2PA v2.1 provenance, Proof-of-Sampling challenge nonces, and EU AI Act Art. 12/14/50 compliance for NVIDIA Blackwell CC, Vera Rubin NVL72 CC, and AMD SEV-SNP / Intel TDX.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Syzygy Holdings B.V.",
+  "homepage": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-tee-attest-pq#readme",
+  "bugs": {
+    "url": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-tee-attest-pq/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arrowv14342492abdoul-ship-it/syzygy-tee-attest-pq.git"
+  },
+  "bin": {
+    "tee-attest-pq": "bin/tee-attest-pq.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "Dockerfile",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "pqc",
+    "post-quantum",
+    "confidential-ai",
+    "confidential-computing",
+    "tee-attestation",
+    "ml-dsa-87",
+    "fips-204",
+    "nvidia-blackwell",
+    "vera-rubin-nvl72",
+    "amd-sev-snp",
+    "intel-tdx",
+    "eu-ai-act",
+    "c2pa",
+    "eurohpc",
+    "verifiable-inference"
+  ],
+  "scripts": {
+    "test": "node --test test/teeAttestPq.test.mjs",
+    "selftest": "node bin/tee-attest-pq.mjs selftest"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.8.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
