@@ -5,7 +5,7 @@
   "type": "module",
   "license": "Apache-2.0",
   "author": "Syzygy Holdings B.V.",
-  "homepage": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-tee-attest-pq#readme",
+  "homepage": "https://syzygy-pqc.eu/?dealroom=commercial&pkg=tee-attest-pq",
   "bugs": {
     "url": "https://github.com/arrowv14342492abdoul-ship-it/syzygy-tee-attest-pq/issues"
   },
@@ -25,7 +25,8 @@
     "Dockerfile",
     "LICENSE",
     "README.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=22.0.0"
