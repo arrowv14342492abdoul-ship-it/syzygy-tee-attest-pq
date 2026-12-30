@@ -4,112 +4,50 @@
 [![npm version](https://img.shields.io/npm/v/%40syzygy-pqc%2Ftee-attest-pq?color=06b6d4&label=npm)](https://www.npmjs.com/package/@syzygy-pqc/tee-attest-pq)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-10b981.svg)](./LICENSE)
 [![Node.js >=22](https://img.shields.io/badge/node-%3E%3D22-3b82f6.svg)](https://nodejs.org)
-[![Commercial Pro & x402](https://img.shields.io/badge/SYZYGY%20Pro%20%26%20x402-syzygy--pqc.eu-8b5cf6.svg)](https://syzygy-pqc.eu/?dealroom=commercial&pkg=tee-attest-pq&cliff=cnsa2-cra-nis2-jan1&sku=syz-airs-mcp-starter-mo)
+[![Commercial Pro & x402](https://img.shields.io/badge/SYZYGY%20Pro%20%26%20x402-syzygy--pqc.eu-8b5cf6.svg)](https://syzygy-pqc.eu/?dealroom=commercial&pkg=tee-attest-pq&cliff=cnsa2-cra-nis2-jan1&sku=syz-airs-agent-starter-mo)
 <!-- SYZYGY_W87_BADGES_END -->
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](./LICENSE)
-[![Node >= 22](https://img.shields.io/badge/Node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
-[![FIPS 204 ML-DSA-87](https://img.shields.io/badge/NIST-FIPS%20204%20ML--DSA--87-cyan.svg)](https://csrc.nist.gov/pubs/fips/204/final)
+Apache-2.0 **Real Binary Hardware TEE Quote Verifier + Fail-Closed NIST FIPS 204 `ML-DSA-87` (4,627 B) Verifiable AI Inference Receipt SDK & CLI (`v1.1.0`)** — uses Node.js 22+ `node:crypto` built-ins plus **1 audited runtime dependency (`@noble/post-quantum`)**.
 
-Apache-2.0 **Confidential GPU & CPU TEE Attestation + Post-Quantum Verifiable AI Inference Receipt SDK & CLI** engineered for sovereign European **EuroHPC AI Gigafactories** and **Regulation (EU) 2024/1689 (EU AI Act Articles 12, 14 & 50)** compliance.
+## Hardened `v1.1.0` Cryptographic & Binary Verification Capabilities
 
-## Why Post-Quantum Verifiable Inference Receipts?
+1. **Real Zero-External-Dependency Binary Hardware Quote Parsers (`src/binaryQuotes.mjs`):**
+   - **AMD SEV-SNP (`1,184`-byte Binary Attestation Report, ABI 1.55):** Parses exact binary offsets (`version`, `guest_svn`, `policy` incl. `debugAllowed` rejection, `vmpl`, `current_tcb`, `platform_info`, `report_data` 64 B, `measurement` 48 B, `chip_id` 64 B) and verifies real **ECDSA-P384-SHA384** signatures + `VCEK → ASK → ARK` X.509 certificate chains!
+   - **Intel TDX 1.5 DCAP Quote v4 (`48 B` Header + `584 B` TD Body):** Parses `teeType === 0x81`, `tdAttributes` (`debugEnabled` rejection), `mrtd`, `rtmr0..3`, `reportData` and verifies real **ECDSA-P256-SHA256** signatures!
+   - **AWS Nitro Enclave CBOR `COSE_Sign1` (RFC 8949 + RFC 9052):** Bounded pure-JS CBOR decoder + `COSE_Sign1` `Sig_structure` **ES384/ES256** verification over `module_id`, `digest`, `timestamp`, `PCR0..15`, leaf `certificate`, and `cabundle` → pinned Root CA chain!
+   - **NVIDIA Blackwell / Vera Rubin CC Profiles:** Explicitly documented as external SPDM/RIM digest envelopes (accepting pre-verified RIM measurement digests).
+2. **Fail-Closed Verification (Zero Self-Signed Forgery Bypass):**
+   - `verifyInferenceReceipt(receipt, publicKeyHex, { expectedMeasurementHex })` **FAILS CLOSED** (`UNPINNED_AUTHORITY_KEY` / `UNPINNED_GOLDEN_MEASUREMENT`) unless the verifier explicitly pins BOTH a trusted authority public key AND expected golden measurement (or explicitly passes `--allow-self-signed-demo` for offline testing).
+3. **Complete Canonical Signing, Honest Provenance & SARIF/CBOM:**
+   - Signs EVERY mutable receipt field (`packageName`, `packageVersion`, `hardwareAttestation.*`, `provenanceMetadata.*`, `authorityId`) and enforces `issuedAtIso` freshness and `payloadDualDigest` verification.
+   - Honestly scopes `outputDigestSpotCheck` (deterministic SHA3-512 token-index digest over `outputText` — does NOT claim offline GPU logit verification) and `provenanceMetadata` (JSON assertion envelope for external JUMBF/COSE C2PA packagers — not a binary JUMBF box).
+   - Ships native **SARIF 2.1.0**, **CycloneDX 1.6 CBOM**, and **GitHub Actions (`action.yml`)**.
 
-As confidential AI workloads scale across liquid-cooled multi-megawatt sovereign clusters, enterprises and regulators need cryptographic proof that a specific AI response was computed:
-1. Inside an untampered **Confidential GPU / CPU Trusted Execution Environment (TEE)** matching an approved Reference Integrity Manifest (RIM / SPDM / SEV-SNP / TDX measurement),
-2. Using exact, unmodified **model weights** (`SHA-512` checkpoint commitment),
-3. Bound to a **C2PA v2.1** synthetic-content provenance assertion, **EU AI Act Art. 12/14/50** traceability metadata, and a **Proof-of-Sampling** challenge nonce,
-4. Signed with a real NIST **FIPS 204 `ML-DSA-87`** (4,627 B) post-quantum digital signature verifiable 100% offline.
-
-## Supported Confidential Hardware Profiles
-
-| Profile ID | Silicon Platform | Attestation Standard | Memory & Fabric Encryption |
-| :--- | :--- | :--- | :--- |
-| `NVIDIA_BLACKWELL_CC` | NVIDIA Blackwell B200 / GB200 NVL72 | DMTF SPDM 1.2 + RIM Golden Measurement | HBM3e AES-XTS-256 + NVLink 5 Line-Rate AES-GCM-256 |
-| `NVIDIA_VERA_RUBIN_NVL72_CC` | NVIDIA Vera CPU + 72x Rubin GPUs NVL72 | DMTF SPDM 1.3 + Rack-Scale Dual-RIM + NVLink Switch Attestation | HBM4 Line-Rate AES-256-GCM + NVLink 6 Encrypted Coherent Fabric |
-| `AMD_SEV_SNP_INTEL_TDX` | AMD EPYC 9005 SEV-SNP / Intel Xeon 6 TDX 1.5 | AMD SEV-SNP ABI 1.55 / Intel DCAP TD Quote v4 + RFC 9334 RATS | Multi-Key Total Memory Encryption (AES-256-XTS / MKTME) |
-
-## Installation
+## Installation & CLI Quickstart (`yarn` / `node`)
 
 ```bash
-npm install @syzygy-pqc/tee-attest-pq
+# Install (1 audited runtime dependency: @noble/post-quantum)
+yarn add @syzygy-pqc/tee-attest-pq
+
+# 1. Run binary hardware quote (SEV-SNP / TDX v4 / Nitro) + fail-closed ML-DSA-87 selftest
+yarn tee-attest-pq selftest
+
+# 2. Generate persistent FIPS 204 ML-DSA-87 authority keypair
+yarn tee-attest-pq keygen --out ./authority.json
+
+# 3. Inspect & verify a real binary hardware TEE quote
+yarn tee-attest-pq inspect-quote ./sev_snp_report.bin --format sev-snp --vcek-pub ./vcek.pem
+
+# 4. Issue a receipt signed by your persisted authority (supports --flag value or --flag=value)
+yarn tee-attest-pq issue --profile=AMD_SEV_SNP --authority ./authority.json --out receipt.json
+
+# 5. Fail-closed verification (requires pinned --pubkey AND --expected-measurement)
+yarn tee-attest-pq verify receipt.json --pubkey ./authority.json --expected-measurement <96-or-128-hex> --sarif
 ```
-
-## CLI Quickstart
-
-```bash
-# 1. Run full cryptographic selftest across all 3 TEE profiles + 1-byte tamper checks
-node bin/tee-attest-pq.mjs selftest
-
-# 2. Issue a real FIPS 204 ML-DSA-87 Verifiable Inference Receipt
-node bin/tee-attest-pq.mjs issue \
-  --profile NVIDIA_VERA_RUBIN_NVL72_CC \
-  --model eurohpc-sovereign-llm-70b-fp8 \
-  --prompt "Summarize EU AI Act Article 50 provenance obligations for synthetic outputs." \
-  --output "Article 50 requires providers to mark AI-generated outputs in a machine-readable format with verifiable origin." \
-  --risk-tier GPAI_SYSTEMIC \
-  --out receipt.json
-
-# 3. Verify offline (exit 0 = ATTESTATION_VERIFIED)
-node bin/tee-attest-pq.mjs verify receipt.json
-
-# 4. Simulate 1-byte GPU quote tamper (exit 1 = TEE_MEASUREMENT_MISMATCH)
-node bin/tee-attest-pq.mjs verify receipt.json --tamper-quote
-
-# 5. Simulate 1-byte model weights tamper (exit 1 = MODEL_WEIGHTS_TAMPERED)
-node bin/tee-attest-pq.mjs verify receipt.json --tamper-weights
-```
-
-## Docker Quickstart
-
-```bash
-docker build -t syzygy-tee-attest-pq:1.0.0 .
-docker run --rm syzygy-tee-attest-pq:1.0.0 selftest
-```
-
-## JavaScript (ESM) SDK Usage
-
-```js
-import {
-  createTeeAttestationAuthority,
-  issueVerifiableInferenceReceipt,
-  verifyInferenceReceipt,
-} from '@syzygy-pqc/tee-attest-pq';
-
-const authority = createTeeAttestationAuthority({
-  name: 'EuroHPC Sovereign Inference Attester',
-  jurisdiction: 'EU-SOVEREIGN-EUROHPC',
-});
-
-const receipt = issueVerifiableInferenceReceipt(
-  {
-    profile: 'NVIDIA_VERA_RUBIN_NVL72_CC',
-    modelId: 'eurohpc-sovereign-llm-70b-fp8',
-    modelWeightsSha512: 'a'.repeat(128),
-    promptText: 'Evaluate clinical trial eligibility criteria under GDPR Art. 9.',
-    outputText: 'Structured cohort screening completed inside confidential Vera Rubin enclave.',
-    euAiActRiskTier: 'HIGH_RISK',
-  },
-  authority,
-);
-
-const result = verifyInferenceReceipt(receipt, authority.publicKeyHex);
-console.log(result.valid, result.status, result.reason);
-// true 'ATTESTATION_VERIFIED' 'VALID'
-```
-
-## Exact Tamper Reason Codes
-
-`verifyInferenceReceipt(receipt, publicKeyHex)` executes constant-time `SHA-512||SHA3-512` commitment checks and real FIPS 204 `ML-DSA-87` signature verification, returning deterministic forensic rejection reasons:
-
-- `TEE_MEASUREMENT_MISMATCH` — Hardware quote / RIM / MRTD measurement altered or deviates from golden reference.
-- `MODEL_WEIGHTS_TAMPERED` — Checkpoint SHA-512 weight digest altered after enclave sealing.
-- `OUTPUT_COMMITMENT_MISMATCH` — Inference output text or dual-family output commitment altered.
-- `ML_DSA_87_SIGNATURE_INVALID` — FIPS 204 `ML-DSA-87` signature invalid or public key mismatch.
 
 ## License
 
-Apache-2.0 — Copyright 2026 Syzygy Holdings B.V.
+Apache-2.0 — Copyright 2026 Syzygy Holdings B.V. (`LICENSE` & `NOTICE`).
 
 <!-- SYZYGY_W87_PLG_START -->
 ---
@@ -120,9 +58,9 @@ This CLI is **€0 Forever (Apache-2.0)** for local and CI/CD verification. Need
 
 | Tier | Deployment & Capabilities | Pricing | Action |
 | :--- | :--- | :--- | :--- |
-| **Apache-2.0 Open-Core** | Local CLI, GitHub Actions, SARIF / CycloneDX CBOM | **€0 Forever** | `yarn add @syzygy-pqc/tee-attest-pq` |
-| **Pro Starter (Self-Serve Card / SEPA)** | 14-day business-email trial or instant `.syzygy-lic.json` ML-DSA-87 license (`--license`) | **From €299/mo** | [Start Pro / 14d Trial](https://syzygy-pqc.eu/?dealroom=commercial&pkg=tee-attest-pq&cliff=cnsa2-cra-nis2-jan1&sku=syz-airs-mcp-starter-mo) |
-| **Enterprise Suite (`SYZ-AIGF Confidential AI`)** | Multi-cluster SLA, DORA Art. 28 exit escrow, PEPPOL BIS 3.0 PO / SEPA Instant (-1% rebate) | **Fixed-Firm Commercial** | [Commercial Deal-Room](https://syzygy-pqc.eu/?dealroom=commercial&pkg=tee-attest-pq&cliff=cnsa2-cra-nis2-jan1&sku=syz-airs-mcp-starter-mo) |
+| **Apache-2.0 Open-Core** | Local CLI, GitHub Actions (`action.yml`), SARIF 2.1.0 & CycloneDX 1.6 CBOM | **€0 Forever** | `yarn add @syzygy-pqc/tee-attest-pq` |
+| **Pro Starter (Self-Serve Card / SEPA)** | 14-day business-email trial or instant `.syzygy-lic.json` ML-DSA-87 license (`--license`) | **From €399/mo** | [Start Pro / 14d Trial](https://syzygy-pqc.eu/?dealroom=commercial&pkg=tee-attest-pq&cliff=cnsa2-cra-nis2-jan1&sku=syz-airs-agent-starter-mo) |
+| **Enterprise Suite (`SYZ-AIGF Confidential AI`)** | Multi-cluster SLA, DORA Art. 28 exit escrow, PEPPOL BIS 3.0 PO / SEPA Instant (-1% rebate) | **Fixed-Firm Commercial** | [Commercial Deal-Room](https://syzygy-pqc.eu/?dealroom=commercial&pkg=tee-attest-pq&cliff=cnsa2-cra-nis2-jan1&sku=syz-airs-agent-starter-mo) |
 | **Autonomous `x402` v2 API** | Pay-per-call Base Mainnet EURC/USDC or prepaid credits (`POST /api/x402/invoke/dual-pqc-sign`) | **Micro-metered** | [`dual-pqc-sign`](https://syzygy-pqc.eu/api/x402/invoke/dual-pqc-sign) |
 
 - **Offline License Verification:** Pass `--license ./org.syzygy-lic.json` (or `SYZYGY_LICENSE`) for offline FIPS 204 ML-DSA-87 attestation badges in CI logs.

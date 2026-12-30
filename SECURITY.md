@@ -6,25 +6,16 @@
 
 | Version | Supported | Notes |
 | :--- | :--- | :--- |
-| `1.0.x` | Yes | Current production release (`SYZ-TEE-ATTEST-PQ-V1`, FIPS 204 `ML-DSA-87` 4,627 B signatures, `SHA-512\|\|SHA3-512` commitments, EU AI Act Art. 12/14/50 & C2PA v2.1 provenance) |
-| `< 1.0` | No | Upgrade to `1.0.0` or later |
+| `1.1.x` | Yes | Current hardened release (`SYZ-TEE-ATTEST-PQ-V2`, real binary AMD SEV-SNP 1,184 B / Intel TDX Quote v4 / AWS Nitro CBOR COSE_Sign1 parsers, fail-closed pinned verifier keys & golden measurements, complete canonical field signing, FIPS 204 `ML-DSA-87` 4,627 B via `@noble/post-quantum`) |
+| `< 1.1` | No | Upgrade to `1.1.0` or later (`1.0.0` allowed unpinned self-signed verification by default) |
 
 ## Cryptographic & Supply-Chain Guarantees
 
-1. **Minimal Supply-Chain Surface**: Runtime dependencies are strictly limited to `@noble/post-quantum` (audited pure JavaScript NIST FIPS 204 `ML-DSA-87` implementation) and Node.js 22 built-ins (`node:crypto`).
-2. **Real NIST FIPS 204 ML-DSA-87 Signatures**: Every Verifiable Inference Receipt is signed with a Category 5 post-quantum `ML-DSA-87` keypair (2,592 B public key, 4,627 B signature) over a domain-separated canonical JSON transcript.
-3. **Dual-Family Length-Extension-Safe Commitments (`SHA-512||SHA3-512`)**: Hardware TEE measurements (SPDM/RIM/SEV-SNP/TDX quotes), model checkpoint weight hashes, privacy-preserving prompt commitments, output commitments, and C2PA v2.1 assertion digests are bound with dual independent hash families (`SHA-2` + `SHA-3`).
-4. **Constant-Time Verification**: All commitment and golden-measurement checks use `crypto.timingSafeEqual` to avoid digest comparison timing side channels.
-5. **Zero-Telemetry Offline Verification**: All receipt issuance, verification, and tamper-detection workflows execute 100% locally with zero outbound network requests.
+1. **Single Audited Runtime Dependency**: Strictly limited to `@noble/post-quantum` (pure-JS FIPS 204 `ML-DSA-87`) plus Node.js 22+ `node:crypto` built-ins.
+2. **Fail-Closed Verification**: `verifyInferenceReceipt()` rejects receipts lacking caller-pinned `publicKeyHex` (`UNPINNED_AUTHORITY_KEY`) or caller-pinned `expectedMeasurementHex` (`UNPINNED_GOLDEN_MEASUREMENT`) unless `allowSelfSignedDemo: true` is explicitly opted in.
+3. **Real Binary Hardware Quote Verification**: Supports exact binary layout parsing and ECDSA signature/chain checks for AMD SEV-SNP (1,184 B, ECDSA-P384), Intel TDX DCAP Quote v4 (ECDSA-P256), and AWS Nitro CBOR COSE_Sign1 (ES384/ES256, bounded CBOR depth/items against CBOR bombs).
+4. **Honest Scope Boundaries**: `outputDigestSpotCheck` hashes sampled token indices of `outputText` and does NOT verify GPU logits offline; `provenanceMetadata` is a JSON provenance envelope, not a binary JUMBF C2PA container.
 
 ## Reporting a Vulnerability
 
-If you discover a signature bypass, canonicalization edge case, commitment verification defect, or tamper-detection regression:
-
-1. **Do NOT open a public GitHub issue** for unpatched vulnerabilities.
-2. Submit a private report via **GitHub Security Advisories** at:
-   `https://github.com/arrowv14342492abdoul-ship-it/syzygy-tee-attest-pq/security/advisories/new`
-3. Include:
-   - Affected `@syzygy-pqc/tee-attest-pq` version and Node.js runtime version
-   - Minimal sanitized receipt fixture reproducing the issue (never share production attestation signing keys)
-4. We aim to acknowledge reports within **48 hours** and publish a verified patch with regression tests within **7 days** for critical findings.
+Report security issues privately via GitHub Security Advisories at `https://github.com/arrowv14342492abdoul-ship-it/syzygy-tee-attest-pq/security/advisories/new` or `security@syzygy-pqc.eu`.

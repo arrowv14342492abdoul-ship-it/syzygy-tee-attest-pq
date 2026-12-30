@@ -1,0 +1,43 @@
+name: 'SYZYGY TEE-Attest-PQ Hardware Quote & ML-DSA-87 Gate'
+description: 'Verifies real binary hardware TEE quotes (AMD SEV-SNP 1,184 B, Intel TDX DCAP Quote v4, AWS Nitro CBOR COSE_Sign1) and fail-closed FIPS 204 ML-DSA-87 AI inference receipts, emitting SARIF 2.1.0.'
+author: 'Syzygy Holdings B.V.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  receipt-path:
+    description: 'Optional path to an inference receipt JSON to verify (runs full binary-quote + ML-DSA-87 selftest when omitted).'
+    required: false
+    default: ''
+  pubkey-path:
+    description: 'Pinned FIPS 204 ML-DSA-87 authority public key file or hex string.'
+    required: false
+    default: ''
+  expected-measurement:
+    description: 'Pinned expected hardware TEE measurement hex string.'
+    required: false
+    default: ''
+  sarif-output:
+    description: 'Destination path for SARIF 2.1.0 report.'
+    required: false
+    default: 'tee-attest-pq.sarif'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run SYZYGY TEE-Attest-PQ verification
+      shell: bash
+      env:
+        RECEIPT_PATH: ${{ inputs.receipt-path }}
+        PUBKEY_PATH: ${{ inputs.pubkey-path }}
+        EXP_MEAS: ${{ inputs.expected-measurement }}
+        SARIF_OUT: ${{ inputs.sarif-output }}
+      run: |
+        if [ -n "$RECEIPT_PATH" ]; then
+          node "${{ github.action_path }}/bin/tee-attest-pq.mjs" verify "$RECEIPT_PATH" \
+            --pubkey "$PUBKEY_PATH" --expected-measurement "$EXP_MEAS" --sarif > "$SARIF_OUT"
+        else
+          node "${{ github.action_path }}/bin/tee-attest-pq.mjs" selftest
+        fi
+        echo "### SYZYGY TEE-Attest-PQ Verification: PASS" >> "$GITHUB_STEP_SUMMARY"
