@@ -1,0 +1,51 @@
+name: CI — @syzygy-pqc/tee-attest-pq (Binary TEE Quote + FIPS 204 ML-DSA-87)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependency (@noble/post-quantum)
+        run: npm ci --no-audit --no-fund || yarn install
+      - name: Run adversarial Node 22 unit tests
+        run: node --test test/teeAttestPq.test.mjs
+      - name: Run binary hardware quote + fail-closed ML-DSA-87 selftest
+        run: node bin/tee-attest-pq.mjs selftest
+
+  publish:
+    if: github.event_name == 'release'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm ci --no-audit --no-fund || yarn install
+      - name: Publish to npm with Sigstore provenance (when NPM_TOKEN configured)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN not configured; skipping publish."
+            exit 0
+          fi
+          npm publish --provenance --access public
